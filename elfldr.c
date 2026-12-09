@@ -440,6 +440,26 @@ elfldr_set_procname(pid_t pid, const char *name) {
 }
 
 /**
+ * Reset signal dispositions and the signal mask to their defaults.
+ **/
+void
+elfldr_reset_signals(void) {
+  struct sigaction sa;
+  sigset_t mask;
+
+  memset(&sa, 0, sizeof(sa));
+  sa.sa_handler = SIG_DFL;
+  for(int sig=1; sig<NSIG; sig++) {
+    if(sig != SIGKILL && sig != SIGSTOP) {
+      syscall(SYS_sigaction, sig, &sa, 0);
+    }
+  }
+
+  sigemptyset(&mask);
+  syscall(SYS_sigprocmask, SIG_SETMASK, &mask, 0);
+}
+
+/**
  *
  **/
 static int
@@ -475,6 +495,7 @@ elfldr_rfork_entry(void *argv) {
     LOG_PERROR("sched_setscheduler");
   }
 
+  elfldr_reset_signals();
   execve(SceSpZeroConf, argv, 0);
 
   klog_perror("execve");

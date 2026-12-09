@@ -29,6 +29,7 @@ along with this program; see the file COPYING. If not, see
 
 #include <ps4/klog.h>
 
+#include "elfldr.h"
 #include "log.h"
 #include "selfldr.h"
 
@@ -114,6 +115,7 @@ selfldr_rfork_entry(void *ctx) {
   }
   close(fd);
 
+  elfldr_reset_signals();
   execve(path, args->argv, envp);
   perror("execve");
 

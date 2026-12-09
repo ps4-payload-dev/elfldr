@@ -20,6 +20,11 @@ along with this program; see the file COPYING. If not, see
 #include <unistd.h>
 
 /**
+ * Reset signal dispositions and the signal mask to their defaults.
+ **/
+void elfldr_reset_signals(void);
+
+/**
  * Spawn a new process that executes the given ELF file.
  **/
 pid_t elfldr_spawn(int stdio, char *const argv[], uint8_t *elf,
